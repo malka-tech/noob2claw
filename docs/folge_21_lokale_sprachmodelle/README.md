@@ -4,6 +4,11 @@ Ziel: Audio auf einem eigenen Server transkribieren und Sprachausgabe erzeugen,
 statt dafür Grok oder OpenAI aufzurufen. Das bestehende Textmodell bleibt davon
 unabhängig. Lokales Audio bedeutet nicht automatisch vollständig lokalen Chat.
 
+Lokale **Text-KI** behandeln die späteren
+[Grundlagen in Folge 24](../folge_24_lokale_ki_grundlagen/README.md) und die
+[Einrichtung in Folge 25](../folge_25_lokale_ki_einsetzen/README.md).
+Die Audioinstallation dieser Folge wird dadurch nicht ersetzt oder als geprüft erklärt.
+
 Status: Konzeptentwurf. Schnittstellenanalyse erfolgt;
 die Installation des vorgesehenen Referenzservers ist noch nicht verifiziert.
 Dies ist keine bereits implementierte oder abgenommene Noob2Claw-Funktion.

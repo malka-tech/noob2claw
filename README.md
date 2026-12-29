@@ -107,6 +107,16 @@ Lauffähiges Webinterface
 
 Die komplette Entstehung dieses Projekts wird Schritt für Schritt auf YouTube dokumentiert.
 
+Neue Begleitunterlagen zur lokalen Text-KI:
+
+- [Folge 24: Lokale KI betreiben – Grundlagen](docs/folge_24_lokale_ki_grundlagen/README.md)
+- [Folge 25: Lokale KI aktiv einsetzen](docs/folge_25_lokale_ki_einsetzen/README.md)
+
+Folge 24 erklärt Modell, Runtime, Tokens und Inferenz ohne Installation.
+Folge 25 beschreibt Qwen4 auf AMD sowie die agentengestützte Einrichtung von
+OpenClaw und Hermes, inklusive Tests und Rückweg. Dies sind Anleitungen, keine
+bereits auf dem eigenen Rechner ausgeführte Installation.
+
 In der Serie zeige ich unter anderem:
 
 - Installation von OpenClaw
