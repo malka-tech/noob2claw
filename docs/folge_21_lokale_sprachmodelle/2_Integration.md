@@ -33,7 +33,10 @@ benötigen Authentifizierung.
 
 Der geprüfte Speech-Gateway liefert TTS binär, nicht als Base64-JSON.
 HTTP-Erfolg allein genügt nicht: Content-Type und tatsächliche Abspielbarkeit prüfen.
-Die API-Kennung für STT wird auf `Systran/faster-whisper-large-v3` abgebildet.
+Auf AMD wird die API-Kennung `whisper-large-v3` im Gateway auf das installierte
+whisper.cpp-large-v3-Modell abgebildet. Der frühere NVIDIA-Server verwendete dafür
+`Systran/faster-whisper-large-v3`; dieses Backenddetail ist keine Clientvorgabe.
+Die öffentliche API bleibt bei der AMD-Umstellung unverändert.
 WAV und PCM sind im Gateway vorgesehen; PCM-Streaming ist ein späterer Ausbau,
 nicht Voraussetzung der ersten Folge. Es ist kein vollständiger Realtime-Voice-Chat.
 Modell und Stimme im Adapter gegen die freigegebene Liste validieren; eine

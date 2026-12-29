@@ -1,6 +1,38 @@
 # Folge 21 – Einen eigenen Speech-Server aufbauen
 
-## Bestätigter Bestand vom 29.12.2026
+## Zielplattform: AMD Ryzen AI Max / Max+
+
+Installiert wird auf dem ausgewählten AMD-Server, nicht auf dem unten
+beschriebenen NVIDIA-Referenzserver. Exakte SKU, GPU/gfx-ID, RAM, Kernel und
+Distribution zuerst feststellen. Einstellungen nicht von einer anderen Radeon-
+Generation übernehmen. Die NPU ist nicht Teil dieses Aufbaus.
+
+| Aufgabe | Geplanter AMD-Pfad | Abnahmebedingung |
+| --- | --- | --- |
+| STT | Whisper large-v3 in whisper.cpp mit Vulkan | AMD-Gerät und echte GPU-Transkription nachgewiesen |
+| TTS | CosyVoice 3 mit PyTorch/ROCm | Vollständige Audiopipeline einschließlich Nebenkomponenten getestet |
+| API | Eigener Gateway mit unverändertem Vertrag | Noob2Claw benötigt keine AMD-spezifischen Aufrufe |
+
+Whisper.cpp dokumentiert Vulkan-Unterstützung; das ist der gewählte STT-Pfad.
+Speaches/faster-whisper des alten Servers wird nicht als CUDA-Container kopiert.
+CTranslate2 dokumentiert zwar ebenfalls ROCm, daraus folgt aber keine pauschale
+Zusage für die konkrete AI-Max-APU und die gesamte Speaches-Paketkombination.
+
+Für TTS AMDs aktuelle Kompatibilitätsmatrix mit dem Host abgleichen und CosyVoice
+einschließlich Audio-/Tokenizer-/ONNX-Komponenten testen. ROCm-Unterstützung in
+PyTorch allein beweist keine vollständige CosyVoice-Kompatibilität. Zunächst
+Basispipeline ohne TensorRT/vLLM-Beschleunigungspfad aufbauen. Wenn einzelne
+Komponenten CPU benötigen, das ausweisen und gemischten Betrieb freigeben lassen.
+Bei Blockaden keine erfolgreiche Installation oder stillen Cloud-Ersatz behaupten.
+
+CPU und integrierte GPU teilen Speicher: RAM-Budget für Betriebssystem, Modelle,
+Audiopuffer und Parallelität planen. Nicht den gesamten RAM als freien VRAM zählen.
+STT/TTS zunächst sequenziell testen, danach gleichzeitige Last. BIOS/UMA nur nach
+expliziter Freigabe ändern. Hier wurde noch kein AMD-Installationstest ausgeführt.
+
+## Historischer Referenzbestand vom 29.12.2026 (NVIDIA, nicht Zielprofil)
+
+Die folgenden Daten sind ausdrücklich keine zu installierende AMD-Paketliste.
 
 Lesende Prüfung des Referenzservers, keine Produktivänderungen:
 
@@ -18,8 +50,9 @@ Lesende Prüfung des Referenzservers, keine Produktivänderungen:
 | Statusaufrufe | `/health` und `/ready` antworten erfolgreich |
 
 **Offen:** `torch.cuda.is_available()` meldete im laufenden TTS-Container `False`,
-obwohl die Host-GPU sichtbar ist. GPU-Inferenz ist nicht nachgewiesen. Vor dem
-Dreh Container-GPU-Zuordnung prüfen und echte Inferenz messen. Dies beweist
+obwohl die Host-GPU sichtbar ist. GPU-Inferenz dort ist nicht nachgewiesen. Dies
+betrifft den alten Referenzhost, nicht den noch ungetesteten AMD-Zielhost. Vor dem
+Dreh auf AMD dessen eigene Laufzeit und echte Inferenz prüfen. Dies beweist
 nicht, dass TTS insgesamt ausgefallen ist. Health ist kein Modell-/Qualitätstest.
 
 Dies sind Bestandsdaten, keine Hardware-Mindestanforderungen oder Empfehlung,
@@ -30,7 +63,7 @@ müssen noch exakt gepinnt werden. Keine neue Audioinferenz wurde durchgeführt.
 ## Architektur
 
 ```text
-Mikrofon → Noob2Claw → Speech-Gateway → Speaches/Whisper → bearbeitbarer Text
+Mikrofon → Noob2Claw → Speech-Gateway → whisper.cpp/Vulkan → bearbeitbarer Text
     → bewusstes Senden → gewähltes Chatmodell → Antworttext
     → Noob2Claw → Speech-Gateway → CosyVoice → Lautsprecher
 ```
@@ -43,10 +76,13 @@ Inferenz getrennt betrachten; lokale Verarbeitung über Verbindungsdaten prüfen
 
 ## Installationsplan für eine freigegebene Testinstanz
 
-1. Linux-Testserver auswählen, RAM, Speicher, GPU und Treiber erfassen. Der
-   NVIDIA-Aufbau dieser Folge ist nicht die AMD-Anleitung aus Folge 25.
-2. Docker/Compose und passende GPU-Container-Unterstützung nach den offiziellen
-   Anleitungen installieren. GPU im Container nachweisen, nicht nur auf dem Host.
+1. AMD-AI-Max-Linux-Testserver auswählen, RAM, Speicher, GPU und Treiber erfassen.
+   Folge 25 behandelt auf vergleichbarer Hardware Text-KI, nicht diesen Audioaufbau.
+2. Docker/Compose, Vulkan-Unterstützung und kompatible ROCm-/PyTorch-Laufzeit nach
+   offiziellen Anleitungen einrichten. GPU im Container nachweisen. Benötigte
+   Geräte wie `/dev/kfd` und passende `/dev/dri`-Geräte gezielt freigeben;
+   Gruppen und Rechte ermitteln. Kein pauschales `privileged: true`, keine
+   NVIDIA-Gerätereservierung und kein `chmod 777`.
 3. Bereinigtes Releasepaket erstellen: Compose, Gateway, TTS-Wrapper, Dockerfiles,
    Abhängigkeiten, Modellrevisionen, Konfigurationsbeispiel und Tests. Die lokalen
    Referenzimages sind keine öffentlich herunterladbaren Images.
@@ -80,6 +116,8 @@ noob2claw-speech/
   gateway/Dockerfile
   gateway/requirements.lock
   gateway/app.py
+  stt/Dockerfile
+  stt/server.py                # Adapter auf gepinntes whisper.cpp
   tts/Dockerfile
   tts/requirements.lock
   tts/server.py
@@ -97,14 +135,16 @@ noob2claw-speech/
 
 ### Abhängigkeiten und Startreihenfolge
 
-- Host: Linux, Docker Engine, Compose-Plugin; bei NVIDIA eine kompatible
-  Container-GPU-Anbindung. Keine festen Paketbefehle für unbekannte Distributionen.
+- Host: Unterstütztes Linux, Docker Engine, Compose-Plugin, AMD-GPU-Treiber,
+  Vulkan-Laufzeit und passende ROCm-Containeranbindung. Keine festen Paketbefehle
+  für unbekannte Distributionen.
   Der Agent ermittelt Distribution/Architektur und verwendet die dazugehörigen
   offiziellen Installationswege. CPU-Betrieb nur nach ausdrücklicher Entscheidung.
-- STT: Speaches mit faster-whisper und dem Modell
-  `Systran/faster-whisper-large-v3`. Verifiziertes Image samt Digest dokumentieren.
+- STT: Gepinntes whisper.cpp mit Vulkan und zugehörigem large-v3-Modell.
+  Modellformat/Downloadquelle gemäß gewähltem Release prüfen, Prüfsumme festhalten.
+  Ein faster-whisper-Modellverzeichnis ist nicht unmittelbar austauschbar.
 - TTS: CosyVoice-Laufzeit mit `FunAudioLLM/Fun-CosyVoice3-0.5B-2512`, kompatiblem
-  PyTorch/CUDA sowie FFmpeg und den notwendigen Audiobibliotheken. Eigenen
+  PyTorch/ROCm sowie FFmpeg und den notwendigen Audiobibliotheken. Eigenen
   Wrapper mit definiertem Eingabe-/Ausgabevertrag erstellen. Die Referenzversionen
   oben sind Ausgangsdaten, keine Garantie für andere GPUs oder neue Paketstände.
 - Gateway: FastAPI/ASGI oder gleichwertige geprüfte HTTP-Laufzeit, HTTP-Client,
@@ -118,9 +158,12 @@ verfügbare Versionen nicht still ersetzen; Anpassung im Plan begründen.
 
 ### Vertrag zwischen Gateway und Backends
 
-Speaches übernimmt intern Multipart-Transkription. Der Gateway übersetzt die
-öffentliche Modellkennung in den Backend-Modellnamen. Nur unterstützte Modelle
-zulassen. Eine leere Transkription darf nicht automatisch an ein Chatmodell gehen.
+Der interne STT-Adapter übersetzt die öffentliche Modellkennung in das installierte
+whisper.cpp-Modell. Tatsächliche Server-API der gepinnten Version prüfen, keine
+OpenAI-Pfade bei whisper.cpp voraussetzen. Bei CLI-Anbindung Argumentlisten ohne
+Shell nutzen, Uploadnamen nicht als Befehle behandeln und private Jobverzeichnisse
+danach löschen. Persistenten Modellprozess bevorzugen. Audio passend normalisieren.
+Nur unterstützte Modelle zulassen. Leere Transkripte nicht automatisch senden.
 
 Der TTS-Wrapper lädt das Modell einmal pro Prozess und hält es für Folgeanfragen
 bereit. Er nimmt Text und eine validierte Stimmkennung entgegen, wählt intern
@@ -144,9 +187,11 @@ keine garantierten Umgebungsvariablen unveränderter Upstream-Programme:
 SPEECH_BIND_ADDRESS=127.0.0.1
 SPEECH_PORT=8100
 STT_MODEL_ID=whisper-large-v3
-STT_BACKEND_MODEL=Systran/faster-whisper-large-v3
+STT_BACKEND=whisper_cpp_vulkan
+STT_MODEL_PATH=/models/whisper/ggml-large-v3.bin
 TTS_MODEL_ID=cosyvoice-3
 TTS_MODEL_REPO=FunAudioLLM/Fun-CosyVoice3-0.5B-2512
+TTS_BACKEND=pytorch_rocm
 MAX_UPLOAD_MB=20
 MAX_AUDIO_SECONDS=120
 MAX_TTS_CHARS=2000
@@ -199,6 +244,9 @@ durchgeführt; ihn schuldet der ausführende Agent als Teil der Abnahme.
 
 ## Primärquellen
 
+- [Whisper.cpp einschließlich Vulkan-Backend](https://github.com/ggml-org/whisper.cpp)
+- [AMD ROCm-Kompatibilitätsmatrix](https://rocm.docs.amd.com/en/latest/compatibility/compatibility-matrix.html)
+- [CTranslate2 Hardwareunterstützung](https://opennmt.net/CTranslate2/hardware_support.html)
 - [CosyVoice](https://github.com/QwenAudio/CosyVoice)
 - [Fun-CosyVoice3-0.5B-2512](https://huggingface.co/FunAudioLLM/Fun-CosyVoice3-0.5B-2512)
 - [Speaches](https://github.com/speaches-ai/speaches)

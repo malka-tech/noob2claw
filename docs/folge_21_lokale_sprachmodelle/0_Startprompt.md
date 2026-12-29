@@ -12,7 +12,8 @@ Nicht nur einen Plan schreiben: Nach Freigabe des konkreten Plans implementieren
 installieren, konfigurieren und die gesamte Kette testen.
 
 Speech-Zielserver / freigegebene Verbindung: <ausfüllen>
-Betriebssystem, GPU, RAM, freier Speicher: <angeben oder lesend ermitteln lassen>
+Betriebssystem, GPU, RAM, freier Speicher: <AMD Ryzen AI Max/Max+; genaue SKU,
+Linux-Version, integrierte GPU und tatsächlich verfügbare Ressourcen ermitteln>
 Noob2Claw-Webserver / freigegebene Verbindung: <ausfüllen>
 Noob2Claw-Projektpfad und Test-/Produktivinstanz: <ausfüllen>
 Gewünschte Speech-API-Adresse vom Webserver aus: <ausfüllen oder planen lassen>
@@ -35,8 +36,12 @@ Produktivfreigabe nach bestandener Testabnahme: <ja/nein>
 
 3. Lege einen konkreten Plan vor: Zielpfade, Versionen, Modelldownloads/Speicher,
    GPU-Unterstützung, Dienste, API-Adresse, TLS, Firewall, Anwendungsänderungen,
-   Testfälle und Rückweg. Referenz ist NVIDIA + Speaches/faster-whisper + CosyVoice3.
-   Bei anderer Hardware nicht still auf CPU/Cloud ausweichen. Kein ungefragtes
+   Testfälle und Rückweg. Ziel ist AMD Ryzen AI Max: STT mit whisper.cpp/Vulkan,
+   TTS mit CosyVoice3/PyTorch-ROCm nach Kompatibilitätsprüfung. Die alte NVIDIA-
+   Referenz ist keine Installationsvorlage. Nicht still auf CPU/Cloud ausweichen.
+   Prüfe GPU/gfx-ID, Linux/Kernel und passende ROCm-/PyTorch-Versionen. Plane
+   gemeinsamen RAM für beide Modelle; die NPU ist nicht Teil dieses Aufbaus.
+   Kein ungefragtes
    OS-, Kernel- oder Treiberupgrade. Warte auf die Planfreigabe.
 
 4. Sichere nach Freigabe betroffene Konfigurationen und vor DB-Migrationen die
@@ -48,7 +53,11 @@ Produktivfreigabe nach bestandener Testabnahme: <ja/nein>
    privaten godcore-speech-Images oder Produktionsdateien voraussetzen.
 
 5. Installiere die kompatible Container-/GPU-Laufzeit im genehmigten Umfang.
-   Lade Whisper large-v3 und Fun-CosyVoice3-0.5B-2512 mit festgehaltenen Revisionen.
+   Baue whisper.cpp mit Vulkan-Unterstützung aus einem gepinnten Quellstand;
+   lade das passende Whisper-large-v3-Modell mit dokumentierter Prüfsumme.
+   Lade Fun-CosyVoice3-0.5B-2512 mit festgehaltener Revision und richte eine passende
+   PyTorch-ROCm-Umgebung ein. Keine CUDA-Images, NVIDIA-Treiber oder TensorRT als
+   Standard installieren. Teste auch sämtliche CosyVoice-Nebenkomponenten auf AMD.
    Richte die erlaubte Stimme ein. Starte STT, TTS und Gateway mit Autostart.
    Prüfe GPU-Zugriff im jeweiligen Modellcontainer und bei echter Inferenz.
    Ein laufender Container oder /health allein reicht nicht.

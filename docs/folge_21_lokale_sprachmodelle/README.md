@@ -4,6 +4,12 @@ Ziel: Audio auf einem eigenen Server transkribieren und Sprachausgabe erzeugen,
 statt dafür Grok oder OpenAI aufzurufen. Das bestehende Textmodell bleibt davon
 unabhängig. Lokales Audio bedeutet nicht automatisch vollständig lokalen Chat.
 
+**Zielplattform: AMD Ryzen AI Max / Max+.** Genaue SKU, GPU, RAM und Linux-Version
+ermittelt der Installationsagent. Zielprofil: Whisper large-v3 über
+whisper.cpp/Vulkan für STT und CosyVoice 3 über PyTorch/ROCm für TTS.
+Die vollständige Audiopipeline muss auf dem Zielhost getestet werden; ein
+AMD-Prozessor allein garantiert keine Modellkompatibilität.
+
 Lokale **Text-KI** behandeln die späteren
 [Grundlagen in Folge 24](../folge_24_lokale_ki_grundlagen/README.md) und die
 [Einrichtung in Folge 25](../folge_25_lokale_ki_einsetzen/README.md).
@@ -43,8 +49,10 @@ Agent passend zum angegebenen Zielsystem.
 
 ## Verbindliche Abgrenzung
 
-Diese Folge verwendet ausdrücklich das geprüfte **Speechserver-Profil**:
-Speaches/faster-whisper für STT, CosyVoice 3 für TTS und ein gemeinsames Gateway.
+Diese Folge verwendet den geprüften **Speechserver-API-Vertrag**, aber eine
+auf AMD angepasste Laufzeit: whisper.cpp/Vulkan für STT und CosyVoice 3 mit
+PyTorch/ROCm als zu validierendes TTS-Ziel hinter einem gemeinsamen Gateway.
+Der besichtigte NVIDIA-Server ist nur API-/Architekturreferenz, kein AMD-Nachweis.
 API-Modellkennungen: `whisper-large-v3` und `cosyvoice-3`.
 Der ältere Videoserver-Vertrag (`whisper`/`speech`) ist nicht das Ziel dieser Folge.
 Die gleichartigen HTTP-Pfade machen beide Profile nicht austauschbar.

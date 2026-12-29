@@ -114,7 +114,7 @@ Begleitunterlagen für lokales Audio und lokale Text-KI:
 - [Folge 25: Lokale KI aktiv einsetzen](docs/folge_25_lokale_ki_einsetzen/README.md)
 
 Folge 21 enthält den Agentenauftrag zur Installation eines eigenen STT-/TTS-Servers
-auf einem wählbaren Zielhost samt API und Noob2Claw-Konfiguration.
+auf einem wählbaren AMD-Ryzen-AI-Max-Zielhost samt API und Noob2Claw-Konfiguration.
 Folge 24 erklärt Modell, Runtime, Tokens und Inferenz ohne Installation.
 Folge 25 beschreibt Qwen4 auf AMD sowie die agentengestützte Einrichtung von
 OpenClaw und Hermes, inklusive Tests und Rückweg. Dies sind Anleitungen, keine

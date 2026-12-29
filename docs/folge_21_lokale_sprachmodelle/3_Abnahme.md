@@ -16,6 +16,10 @@ ein automatischer Cloud-Fallback.
 - [ ] Vollständiges Installationspaket vorhanden; erneuter Lauf erhält Daten/Secrets.
 - [ ] GPU in beiden Modellcontainern und bei echter Inferenz geprüft; CPU nur
   nach ausdrücklicher Freigabe und als solche im Ergebnis dokumentiert.
+- [ ] AMD-SKU, GPU/gfx-ID, Kernel, Vulkan und ROCm-/PyTorch-Kombination dokumentiert.
+- [ ] STT nutzt das gewählte Vulkan-Gerät, TTS tatsächlich die geprüfte ROCm-
+  Pipeline; CPU-Nebenkomponenten ausdrücklich ausgewiesen. NPU nicht behauptet.
+- [ ] Gemeinsames RAM-Budget bei gleichzeitiger STT-/TTS-Last geprüft, kein OOM.
 - [ ] Neuinstallation in freigegebener Testumgebung vollständig reproduziert.
 - [ ] Gateway über geschützte Verbindung nur für berechtigte Clients erreichbar.
 - [ ] Falsches/fehlendes Token wird abgewiesen; Geheimnisse erscheinen nirgends.
@@ -56,7 +60,9 @@ Inferenz und „vollständig integriert“ erst nach erfolgreicher Anwendungsket
 Ist Produktivumstellung nicht freigegeben, bleibt der bestehende Standard aktiv.
 
 Stand 29.12.2026: Hostidentität, Containerstatus, Build-/Compose-Dateien und
-Health/Ready-Antworten lesend geprüft. TTS-Container meldet keine nutzbare CUDA-GPU.
+Health/Ready-Antworten des historischen NVIDIA-Referenzservers lesend geprüft.
+Dessen TTS-Container meldete keine nutzbare CUDA-GPU. Der neue AMD-Zielhost ist
+noch nicht geprüft; dieser alte Befund beschreibt nicht seinen Zustand.
 Keine neue Audioinferenz und keine Noob2Claw-End-to-End-Abnahme ausgeführt.
 Vor der Vorführung GPU-Nutzung und Modelle mit echten Anfragen nachweisen.
 
