@@ -1,4 +1,4 @@
-# Noob2Claw – Folge 21: Lokale KI-Sprachmodelle nutzen
+# Noob2Claw – Folge 21: Eigener lokaler Speech-Server – Sprache erkennen und erzeugen
 
 Ziel: Audio auf einem eigenen Server transkribieren und Sprachausgabe erzeugen,
 statt dafür Grok oder OpenAI aufzurufen. Das bestehende Textmodell bleibt davon
@@ -9,8 +9,10 @@ Lokale **Text-KI** behandeln die späteren
 [Einrichtung in Folge 25](../folge_25_lokale_ki_einsetzen/README.md).
 Die Audioinstallation dieser Folge wird dadurch nicht ersetzt oder als geprüft erklärt.
 
-Status: Konzeptentwurf. Schnittstellenanalyse erfolgt;
-die Installation des vorgesehenen Referenzservers ist noch nicht verifiziert.
+Status: Agentengestützte Installations- und Integrationsanleitung, überarbeitet
+am 29.12.2026 nach lesender Prüfung des Referenzservers.
+Container, Konfigurationsdateien und Health/Ready-Antworten wurden geprüft.
+Eine Neuinstallation und ein neuer STT-/TTS-Inferenztest sind noch offen.
 Dies ist keine bereits implementierte oder abgenommene Noob2Claw-Funktion.
 
 ## Arbeitsunterlagen
@@ -21,15 +23,43 @@ Dies ist keine bereits implementierte oder abgenommene Noob2Claw-Funktion.
 - [2_Integration.md](2_Integration.md): Adaptervertrag und Bedienung.
 - [3_Abnahme.md](3_Abnahme.md): Umstellung, Tests und Rückweg.
 
+## So verwendest du die Folge
+
+1. Trage im Startprompt deinen **Speech-Zielserver** und deinen
+   **Noob2Claw-Webserver samt Projektpfad** ein. Beide dürfen derselbe Host sein.
+2. Stelle dem Agenten die notwendigen freigegebenen Zugänge bereit. Keine
+   Zugangsdaten in den Prompt oder ins öffentliche Repository schreiben.
+3. Lass den Agenten zuerst Bestand und Installationsplan prüfen und gib den
+   konkreten Änderungsumfang frei. Danach soll er installieren und implementieren,
+   nicht bei einem Konzept stehen bleiben.
+4. Er nimmt den Speech-Server in Betrieb, richtet den Audioanbieter in deiner
+   Noob2Claw-Instanz ein und testet die gesamte Kette bis zum Browser.
+
+Benötigt werden eine bestehende Noob2Claw-Instanz mit Sprachchat, ein Agent mit
+passenden Serverrechten, geeignete Hardware und eine erlaubte Teststimme.
+Die Dateien beschreiben den vollständigen Auftrag; sie sind kein vorgebautes
+Installationsprogramm. Die konkreten Installationsartefakte erzeugt und prüft der
+Agent passend zum angegebenen Zielsystem.
+
 ## Verbindliche Abgrenzung
 
-Die geprüfte Referenzintegration `videoserver` verwendet `whisper` und `speech`
-als API-Modellkennungen. Eine separate Integration `speechserver` verwendet
-`whisper-large-v3` und `cosyvoice-3`. Diese Verträge nicht vermischen.
-API-Kennungen beweisen weder die installierte Modellversion noch GPU-Ausstattung.
-Vor Abschluss der Installationsanleitung muss feststehen, welcher Gateway auf
-dem Zielserver bereitgestellt wird. Standard dieses Entwurfs ist der ausdrücklich
-angefragte Videoserver-Vertrag; andere Profile sind kein stiller Ersatz.
+Diese Folge verwendet ausdrücklich das geprüfte **Speechserver-Profil**:
+Speaches/faster-whisper für STT, CosyVoice 3 für TTS und ein gemeinsames Gateway.
+API-Modellkennungen: `whisper-large-v3` und `cosyvoice-3`.
+Der ältere Videoserver-Vertrag (`whisper`/`speech`) ist nicht das Ziel dieser Folge.
+Die gleichartigen HTTP-Pfade machen beide Profile nicht austauschbar.
+
+Der Ordnername bleibt zur Link-Kompatibilität bestehen. „Sprachmodelle“ im alten
+Pfad ist kein zusätzlicher Folgeninhalt. Folge 20 liefert das Kanban-Board;
+Folge 21 liefert die Audioein- und -ausgabe; Folge 24/25 behandeln Text-KI.
+
+## Das Ergebnis für Zuschauer
+
+Eine kurze Aufnahme im Noob2Claw-Chat wird auf dem eigenen Server transkribiert.
+Der Text bleibt vor dem Senden bearbeitbar. Die Antwort des unabhängig gewählten
+Chatmodells lässt sich über den eigenen Speech-Server vorlesen. Die vorhandene
+Sprachoberfläche aus Folge 17 und Jarvis aus Folge 18 werden wiederverwendet.
+Keine neue Chatoberfläche, kein neuer System-Cron und kein Wechsel des Textmodells.
 
 Die Webseitenfolge wurde nach [Folge 22](../folge_22_webseite/README.md) verschoben.
 Keine internen Adressen, Tokens, privaten Stimmen oder Produktionskonfigurationen

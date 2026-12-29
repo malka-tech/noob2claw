@@ -12,6 +12,10 @@ ein automatischer Cloud-Fallback.
 ## Prüfliste
 
 - [ ] Referenzserver identifiziert, Installationsdateien und Versionen verifiziert.
+- [ ] Ausgewählter Speech-Zielhost und Noob2Claw-Zielinstanz eindeutig bestätigt.
+- [ ] Vollständiges Installationspaket vorhanden; erneuter Lauf erhält Daten/Secrets.
+- [ ] GPU in beiden Modellcontainern und bei echter Inferenz geprüft; CPU nur
+  nach ausdrücklicher Freigabe und als solche im Ergebnis dokumentiert.
 - [ ] Neuinstallation in freigegebener Testumgebung vollständig reproduziert.
 - [ ] Gateway über geschützte Verbindung nur für berechtigte Clients erreichbar.
 - [ ] Falsches/fehlendes Token wird abgewiesen; Geheimnisse erscheinen nirgends.
@@ -29,7 +33,34 @@ ein automatischer Cloud-Fallback.
 - [ ] Dienste starten nach Neustart; temporäre Dateien werden fristgerecht gelöscht.
 - [ ] Vorher/Nachher-Zuordnung und manueller Rückweg dokumentiert.
 
-Tests bisher nicht ausgeführt. Ein späterer Prüfbericht nennt Commit, Versionen,
+## Was der Agent zum Abschluss liefern muss
+
+Einen bereinigten Bericht in `ABNAHME.md` auf dem vereinbarten Projektziel ablegen:
+
+| Bereich | Nachweis |
+| --- | --- |
+| Ziele | Bestätigte Server-/Instanzzuordnung ohne Zugangsdaten |
+| Installation | OS, Runtime, Images/Digests, Modellrevisionen, GPU-Nutzung |
+| Artefakte | Installationswurzel, geänderte Dateien, Migrationen und Backups |
+| API | Erreichbarkeit vom tatsächlichen Webserver, Auth, Modelle, Stimmen |
+| Audio | Freigegebene Testaufnahme, erwarteter/erkannter Text, abspielbare TTS-Ausgabe |
+| Oberfläche | Sprachchat/Jarvis tatsächlich getestet oder konkret noch offen |
+| Betrieb | Kalt-/Warmlaufzeit, Neustart, Limits, Löschung und Fehlerfälle |
+| Umschaltung | Integrationseintrag, vorherige und neue Audiozuweisungen |
+| Rückweg | Wiederherstellungsschritte und deren Prüfung |
+
+Nur gemessene Zeiten und tatsächlich ausgeführte Tests eintragen. Bei fehlendem
+Browserzugang den GUI-Test offen lassen; API-Erfolg ist kein Browsernachweis.
+„Installiert“ erst bei vorhandenen Artefakten, „betriebsbereit“ erst nach echter
+Inferenz und „vollständig integriert“ erst nach erfolgreicher Anwendungskette.
+Ist Produktivumstellung nicht freigegeben, bleibt der bestehende Standard aktiv.
+
+Stand 29.12.2026: Hostidentität, Containerstatus, Build-/Compose-Dateien und
+Health/Ready-Antworten lesend geprüft. TTS-Container meldet keine nutzbare CUDA-GPU.
+Keine neue Audioinferenz und keine Noob2Claw-End-to-End-Abnahme ausgeführt.
+Vor der Vorführung GPU-Nutzung und Modelle mit echten Anfragen nachweisen.
+
+Ein späterer Prüfbericht nennt Commit, Versionen,
 Testfälle, Ergebnis, Laufzeit, Last und verbleibende Grenzen. Keine Häkchen allein
 aufgrund einer geschriebenen Anleitung setzen. Für den Nachweis „kein Cloud-Audio“
 auch serverseitige Verbindungsmetadaten prüfen, nicht nur den UI-Anbieternamen.
